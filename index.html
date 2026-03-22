@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- PWA / NATIVE APP SETTINGS -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Budget Planner">
+    <meta name="theme-color" content="#667eea">
+
+    <!-- APP ICONS - Using inline data URI for self-contained file -->
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23667eea'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="512x512" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23667eea'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23667eea'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+
+    <!-- WEB MANIFEST - Complete with inline icon data URIs -->
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Advanced%20Budget%20Planner%22,%22short_name%22:%22Budget%20Planner%22,%22description%22:%22Track%20your%20expenses%20and%20manage%20your%20budget%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22theme_color%22:%22#667eea%22,%22background_color%22:%22#ffffff%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20192%20192'%3E%3Crect%20width='192'%20height='192'%20fill='%23667eea'/%3E%3Ctext%20x='96'%20y='128'%20font-size='96'%20text-anchor='middle'%20fill='white'%20font-weight='bold'%3E$%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22},{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20fill='%23667eea'/%3E%3Ctext%20x='256'%20y='340'%20font-size='256'%20text-anchor='middle'%20fill='white'%20font-weight='bold'%3E$%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%20maskable%22}]}">
+
+    <title>Advanced Budget Planner - Working PDF Download</title>
+    <style>
+        /* Icon Styling */
+        .app-logo-container {
+            text-align: center;
+            margin-bottom: 10px;
+            padding-top: 10px;
+        }
+        .app-logo {
+            width: 100px;
+            height: 100px;
+            background: #667eea;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 56px;
+            font-weight: bold;
+        }
+
+        /* --- YOUR ORIGINAL CSS --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .summary-card.income { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); color: white; }
+        .summary-card.expenses { background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%); color: white; }
+        .summary-card.savings { background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); color: white; }
+        .summary-card.personal { background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%); color: white; }
+        .summary-card.balance { background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); color: white; }
+        .summary-card.download-pdf { background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%); color: white; cursor: pointer; transition: transform 0.2s; }
+        .summary-card.clear-amounts { background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%); color: white; cursor: pointer; transition: transform 0.2s; }
+        .summary-card.download-pdf:hover, .summary-card.clear-amounts:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+
+        .summary-card h3 { font-size: 0.9em; margin-bottom: 10px; opacity: 0.9; }
+        .summary-card .amount { font-size: 1.3em; font-weight: bold; }
+
+        .quick-entry {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-left: 6px solid #667eea;
+        }
+        .quick-entry h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        .entry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+        .entry-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .entry-field label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .entry-field input, .entry-field select, .entry-field textarea {
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+        .quick-add-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .quick-add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .import-btn { background: #38a169; color: white; }
+        .export-btn { background: #2c3e50; color: white; }
+        .download-pdf-btn { background: #e53e3e; color: white; }
+        .clear-amounts-btn { background: #ed8936; color: white; }
+        .action-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header h2 { color: #333; font-size: 1.3em; }
+        .section-header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a67d8; }
+        .btn-danger { background: #f56565; color: white; }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-warning { background: #ed8936; color: white; }
+        .btn-small { padding: 4px 8px; font-size: 12px; margin: 2px; }
+
+        .table-container { overflow-x: auto; max-height: 500px; overflow-y: auto; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #f7fafc; padding: 10px; text-align: left; font-weight: 600; color: #4a5568; position: sticky; top: 0; z-index: 10; }
+        td { padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        tr:hover { background: #f7fafc; }
+        .category-row { background: #e6f7ff; font-weight: 600; }
+        .subcategory-row { background: #f9f9f9; }
+        .subcategory-row td:first-child { padding-left: 30px; }
+        
+        .status-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 100px;
+        }
+        .status-btn:hover { transform: scale(1.02); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .status-received, .status-done { background: #48bb78; color: white; }
+        .status-pending-income, .status-pending { background: #ed8936; color: white; }
+        .status-not-received, .status-cancelled { background: #e53e3e; color: white; }
+        
+        .category-status-totals {
+            font-size: 11px;
+            font-weight: normal;
+            margin-left: 10px;
+            color: #4a5568;
+        }
+        .status-badge-small {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 10px;
+            margin: 0 2px;
+        }
+        .status-received-small { background: #48bb78; color: white; }
+        .status-pending-small { background: #ed8936; color: white; }
+        .status-not-received-small { background: #e53e3e; color: white; }
+        
+        .total-row { background: #e2e8f0; font-weight: bold; border-top: 2px solid #cbd5e0; }
+        .remark-text { font-size: 11px; color: #718096; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 5px; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @media (max-width: 1200px) { .summary-cards { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 768px) { .dashboard { grid-template-columns: 1fr; } .summary-cards { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <!-- NATIVE ICON VISUAL HEADER - Using inline SVG -->
+    <div class="app-logo-container">
+        <div class="app-logo">$</div>
+    </div>
+
+    <h1>📊 Advanced Monthly Budget Planner</h1>
+
+    <div class="summary-cards">
+        <div class="summary-card income"><h3>Total Income</h3><div class="amount" id="totalIncome">$0</div></div>
+        <div class="summary-card expenses"><h3>Total Expenses</h3><div class="amount" id="totalExpenses">$0</div></div>
+        <div class="summary-card savings"><h3>Total Savings</h3><div class="amount" id="totalSavings">$0</div></div>
+        <div class="summary-card personal"><h3>Personal Expenses</h3><div class="amount" id="totalPersonal">$0</div></div>
+        <div class="summary-card balance"><h3>Remaining Balance</h3><div class="amount" id="balance">$0</div></div>
+        <div class="summary-card download-pdf" onclick="downloadPDF()"><h3>📄 Download PDF</h3><div class="amount">Save as PDF</div></div>
+        <div class="summary-card clear-amounts" onclick="clearAllAmounts()"><h3>🧹 Clear Amounts</h3><div class="amount">Zero Out</div></div>
+    </div>
+
+    <div class="quick-entry">
+        <h2>⚡ Quick Entry &nbsp;<span style="background:#edf2f7; padding:2px 12px; border-radius:20px; font-size:0.75rem;">Add to any group</span></h2>
+        <div class="entry-grid">
+            <div class="entry-field"><label>💰 Group</label><select id="quickGroup"><option value="income">Income</option><option value="expense">Expense</option><option value="saving">Savings</option><option value="personal">Personal</option></select></div>
+            <div class="entry-field"><label>📁 Category</label><select id="quickCategory"><option value="">-- Select Category --</option></select></div>
+            <div class="entry-field"><label>🏷️ Item Name</label><input type="text" id="quickName" placeholder="e.g., Freelance, Rent"></div>
+            <div class="entry-field"><label>💵 Amount ($)</label><input type="number" id="quickAmount" step="0.01" placeholder="0.00"></div>
+            <div class="entry-field"><label>📌 Status</label><select id="quickStatus"></select></div>
+            <div class="entry-field"><label>📝 Remark</label><textarea id="quickRemark" placeholder="Optional notes..."></textarea></div>
+        </div>
+        <button class="quick-add-btn" onclick="addQuickEntry()">➕ Add to Selected Group</button>
+    </div>
+
+    <div class="action-bar">
+        <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleFileUpload(event)">
+        <button class="action-btn import-btn" onclick="triggerFileUpload()">📂 Import Excel</button>
+        <button class="action-btn export-btn" onclick="downloadExcelReport()">📥 Export Excel</button>
+        <button class="action-btn download-pdf-btn" onclick="downloadPDF()">📄 Download PDF</button>
+        <button class="action-btn clear-amounts-btn" onclick="clearAllAmounts()">🧹 Clear Amounts</button>
+    </div>
+
+    <div class="dashboard">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-header-left"><h2>💰 Income Sources</h2><button class="btn btn-small btn-warning" onclick="manageCategories('income')">Manage Cats</button></div>
+                <button class="btn btn-primary" onclick="showModal('income')">+ Add Income</button>
+            </div>
+            <div class="table-container">
+                <table id="incomeTable">
+                    <thead><tr><th>Source</th><th>Category</th><th>Amount</th><th>Status</th><th>Remark</th><th>Actions</th> </thead>
+                    <tbody id="incomeBody"></tbody>
+                    <tfoot><tr class="total-row"><td colspan="2"><strong>Total Income</strong></td><td><strong id="incomeTotalAmount">$0</strong></td><td></td><td></td><td></td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <div class="section-header-left"><h2>📝 Expenses by Category</h2><button class="btn btn-small btn-warning" onclick="manageCategories('expense')">Manage Cats</button></div>
+                <button class="btn btn-primary" onclick="showModal('expense')">+ Add Expense</button>
+            </div>
+            <div class="table-container">
+                <table id="expenseTable">
+                    <thead><tr><th>Category / Subcategory</th><th>Amount</th><th>Status</th><th>Remark</th><th>Actions</th></tr></thead>
+                    <tbody id="expenseBody"></tbody>
+                    <tfoot><tr class="total-row"><td><strong>Total Expenses</strong></td><td><strong id="expenseTotalAmount">$0</strong></td><td></td><td></td><td></td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-header-left"><h2>💰 Savings by Category</h2><button class="btn btn-small btn-warning" onclick="manageCategories('saving')">Manage Cats</button></div>
+                <button class="btn btn-primary" onclick="showModal('saving')">+ Add Saving</button>
+            </div>
+            <div class="table-container">
+                <table id="savingTable">
+                    <thead><tr><th>Category / Subcategory</th><th>Amount</th><th>Status</th><th>Remark</th><th>Actions</th></tr></thead>
+                    <tbody id="savingBody"></tbody>
+                    <tfoot><tr class="total-row"><td><strong>Total Savings</strong></td><td><strong id="savingTotalAmount">$0</strong></td><td></td><td></td><td></td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <div class="section-header-left"><h2>👤 Personal Expenses</h2><button class="btn btn-small btn-warning" onclick="manageCategories('personal')">Manage Cats</button></div>
+                <button class="btn btn-primary" onclick="showModal('personal')">+ Add Personal</button>
+            </div>
+            <div class="table-container">
+                <table id="personalTable">
+                    <thead><tr><th>Category / Subcategory</th><th>Amount</th><th>Status</th><th>Remark</th><th>Actions</th></tr></thead>
+                    <tbody id="personalBody"></tbody>
+                    <tfoot><tr class="total-row"><td><strong>Total Personal</strong></td><td><strong id="personalTotalAmount">$0</strong></td><td></td><td></td><td></td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="itemModal"><div class="modal-content"><h3 id="modalTitle">Add New Item</h3><form id="itemForm"><input type="hidden" id="itemId"><input type="hidden" id="itemType"><div class="form-group"><label>Category:</label><select id="itemCategory" required></select><div class="custom-category-input"><input type="text" id="newCategoryName" placeholder="New category"><button type="button" class="btn btn-small btn-success" onclick="addNewCategory()">Add</button></div></div><div class="form-group"><label>Name:</label><input type="text" id="itemName" required></div><div class="form-group"><label>Amount ($):</label><input type="number" id="itemAmount" step="0.01" required></div><div class="form-group"><label>Status:</label><select id="itemStatus"></select></div><div class="form-group"><label>Remark:</label><textarea id="itemRemark"></textarea></div><div class="modal-actions"><button type="button" class="btn btn-danger" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-success">Save</button></div></form></div></div>
+<div class="modal" id="categoryModal"><div class="modal-content"><h3 id="categoryModalTitle">Manage Categories</h3><div id="categoryManagementContent"></div><div class="modal-actions"><button type="button" class="btn btn-primary" onclick="closeCategoryModal()">Close</button></div></div></div>
+
+<script>
+    /* SERVICE WORKER FOR ANDROID INSTALLATION */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            const swCode = "self.addEventListener('fetch', function(event) { event.respondWith(fetch(event.request)); });";
+            const blob = new Blob([swCode], {type: 'application/javascript'});
+            const url = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(url).then(function(reg) { console.log('Native App SW Ready'); });
+        });
+    }
+
+    /* --- YOUR ORIGINAL JAVASCRIPT --- */
+    const DEFAULT_CATEGORIES = {
+        income: ['Primary Income', 'Variable Income', 'Side Hustle', 'Family Support', 'Support', 'Government', 'Investment', 'Other'],
+        expense: ['Housing', 'Family', 'Utilities', 'Services', 'Personal', 'Transportation', 'Food', 'Healthcare', 'Education', 'Other'],
+        saving: ['Emergency Fund', 'Retirement', 'Goals', 'Investment', 'Education', 'Other'],
+        personal: ['Personal Care', 'Entertainment', 'Shopping', 'Hobbies', 'Health & Fitness', 'Other']
+    };
+
+    const DEFAULT_INCOME = [
+        { id: 1, name: 'salary', amount: 900, category: 'Primary Income', status: 'received', remark: '' },
+        { id: 2, name: 'commision', amount: 300, category: 'Variable Income', status: 'pending', remark: '' },
+        { id: 3, name: 'class', amount: 157, category: 'Side Hustle', status: 'received', remark: '' },
+        { id: 4, name: 'hagbad', amount: 2000, category: 'Family Support', status: 'pending', remark: '' }
+    ];
+
+    const DEFAULT_EXPENSE = [
+        { id: 1, name: 'Housing', amount: 0, category: 'Housing', isCategory: true, status: 'pending', remark: '' },
+        { id: 2, name: 'expenses', amount: 3357, category: 'Housing', parentCategory: 'Housing', status: 'pending', remark: '' },
+        { id: 3, name: 'Family', amount: 0, category: 'Family', isCategory: true, status: 'pending', remark: '' },
+        { id: 4, name: 'inanta', amount: 70, category: 'Family', parentCategory: 'Family', status: 'done', remark: '' },
+        { id: 5, name: 'Utilities', amount: 0, category: 'Utilities', isCategory: true, status: 'pending', remark: '' },
+        { id: 6, name: 'bill', amount: 350, category: 'Utilities', parentCategory: 'Utilities', status: 'pending', remark: '' }
+    ];
+
+    const DEFAULT_SAVING = [
+        { id: 1, name: 'Emergency Fund', amount: 0, category: 'Emergency Fund', isCategory: true, status: 'pending', remark: '' },
+        { id: 2, name: 'Emergency Savings', amount: 200, category: 'Emergency Fund', parentCategory: 'Emergency Fund', status: 'done', remark: '' },
+        { id: 3, name: 'Retirement', amount: 0, category: 'Retirement', isCategory: true, status: 'pending', remark: '' },
+        { id: 4, name: '401k', amount: 150, category: 'Retirement', parentCategory: 'Retirement', status: 'pending', remark: '' }
+    ];
+
+    const DEFAULT_PERSONAL = [
+        { id: 1, name: 'Personal Care', amount: 0, category: 'Personal Care', isCategory: true, status: 'pending', remark: '' },
+        { id: 2, name: 'Haircut', amount: 30, category: 'Personal Care', parentCategory: 'Personal Care', status: 'done', remark: '' },
+        { id: 3, name: 'Entertainment', amount: 0, category: 'Entertainment', isCategory: true, status: 'pending', remark: '' },
+        { id: 4, name: 'Movies', amount: 25, category: 'Entertainment', parentCategory: 'Entertainment', status: 'pending', remark: '' }
+    ];
+
+    let customCategories = { ...DEFAULT_CATEGORIES };
+    let incomeData = [...DEFAULT_INCOME];
+    let expenseData = [...DEFAULT_EXPENSE];
+    let savingData = [...DEFAULT_SAVING];
+    let personalData = [...DEFAULT_PERSONAL];
+
+    function calculateTotal(data) { 
+        return data.filter(item => !item.isCategory).reduce((sum, item) => sum + item.amount, 0); 
+    }
+    
+    function getStatusLabel(status, type) {
+        if (type === 'income') {
+            if (status === 'received') return 'Received';
+            if (status === 'pending') return 'Pending';
+            if (status === 'not-received') return 'Not Received';
+        } else {
+            if (status === 'done') return 'Done';
+            if (status === 'pending') return 'Pending';
+            if (status === 'cancelled') return 'Cancelled';
+        }
+        return status;
+    }
+    
+    function getStatusOptions(type) {
+        if (type === 'income') return ['received', 'pending', 'not-received'];
+        return ['done', 'pending', 'cancelled'];
+    }
+    
+    function getStatusClass(status, type) {
+        if (type === 'income') {
+            if (status === 'received') return 'status-received';
+            if (status === 'pending') return 'status-pending-income';
+            if (status === 'not-received') return 'status-not-received';
+        } else {
+            if (status === 'done') return 'status-done';
+            if (status === 'pending') return 'status-pending';
+            if (status === 'cancelled') return 'status-cancelled';
+        }
+        return 'status-pending';
+    }
+    
+    function getCategoryStatusTotals(items, type) {
+        const totals = { received: 0, pending: 0, notReceived: 0, done: 0, cancelled: 0 };
+        items.forEach(item => {
+            if (!item.isCategory) {
+                if (type === 'income') {
+                    if (item.status === 'received') totals.received += item.amount;
+                    else if (item.status === 'pending') totals.pending += item.amount;
+                    else if (item.status === 'not-received') totals.notReceived += item.amount;
+                } else {
+                    if (item.status === 'done') totals.done += item.amount;
+                    else if (item.status === 'pending') totals.pending += item.amount;
+                    else if (item.status === 'cancelled') totals.cancelled += item.amount;
+                }
+            }
+        });
+        return totals;
+    }
+    
+    function formatStatusTotalsHTML(totals, type) {
+        if (type === 'income') {
+            let html = '';
+            if (totals.received > 0) html += `<span class="status-badge-small status-received-small">💰 Received: $${totals.received.toFixed(2)}</span> `;
+            if (totals.pending > 0) html += `<span class="status-badge-small status-pending-small">⏳ Pending: $${totals.pending.toFixed(2)}</span> `;
+            return html;
+        } else {
+            let html = '';
+            if (totals.done > 0) html += `<span class="status-badge-small status-received-small">✅ Done: $${totals.done.toFixed(2)}</span> `;
+            if (totals.pending > 0) html += `<span class="status-badge-small status-pending-small">⏳ Pending: $${totals.pending.toFixed(2)}</span> `;
+            return html;
+        }
+    }
+    
+    function downloadPDF() {
+        showToast('📄 Generating PDF report...');
+        const opt = { margin: 0.5, filename: `Budget_Report_${new Date().toISOString()}.pdf`, jsPDF: { unit: 'in', format: 'a4' } };
+        html2pdf().from(document.body).set(opt).save().then(() => showToast('✅ PDF downloaded!'));
+    }
+    
+    function toggleStatus(type, id) {
+        let data, statusOptions;
+        if (type === 'income') { data = incomeData; statusOptions = ['received', 'pending', 'not-received']; }
+        else if (type === 'expense') { data = expenseData; statusOptions = ['done', 'pending', 'cancelled']; }
+        else if (type === 'saving') { data = savingData; statusOptions = ['done', 'pending', 'cancelled']; }
+        else { data = personalData; statusOptions = ['done', 'pending', 'cancelled']; }
+        
+        const item = data.find(i => i.id === id);
+        if (item && !item.isCategory) {
+            const currentIndex = statusOptions.indexOf(item.status);
+            const nextIndex = (currentIndex + 1) % statusOptions.length;
+            item.status = statusOptions[nextIndex];
+            saveToLocalStorage(); refreshAllTables();
+            showToast(`Status: ${getStatusLabel(item.status, type)}`);
+        }
+    }
+    
+    function saveToLocalStorage() {
+        const state = { categories: customCategories, income: incomeData, expense: expenseData, saving: savingData, personal: personalData };
+        localStorage.setItem('budgetPlannerData', JSON.stringify(state));
+    }
+    
+    function loadFromLocalStorage() {
+        const saved = localStorage.getItem('budgetPlannerData');
+        if (saved) {
+            try {
+                const state = JSON.parse(saved);
+                customCategories = state.categories || DEFAULT_CATEGORIES;
+                incomeData = state.income || DEFAULT_INCOME;
+                expenseData = state.expense || DEFAULT_EXPENSE;
+                savingData = state.saving || DEFAULT_SAVING;
+                personalData = state.personal || DEFAULT_PERSONAL;
+                return true;
+            } catch(e) { return false; }
+        }
+        return false;
+    }
+    
+    function clearAllAmounts() {
+        if (confirm('🧹 Clear all amounts?')) {
+            incomeData.forEach(item => { if (!item.isCategory) item.amount = 0; });
+            expenseData.forEach(item => { if (!item.isCategory) item.amount = 0; });
+            savingData.forEach(item => { if (!item.isCategory) item.amount = 0; });
+            personalData.forEach(item => { if (!item.isCategory) item.amount = 0; });
+            saveToLocalStorage(); refreshAllTables();
+            showToast('✅ Amounts cleared!');
+        }
+    }
+    
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function updateCategoryDropdown(type, targetSelectId = 'itemCategory') { 
+        let select = document.getElementById(targetSelectId); 
+        if(!select) return; 
+        select.innerHTML = '<option value="">Select Category</option>'; 
+        customCategories[type].forEach(cat => { let opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; select.appendChild(opt); }); 
+    }
+    
+    function updateStatusDropdown(type, selectElementId = 'itemStatus') {
+        const select = document.getElementById(selectElementId);
+        if (!select) return;
+        const options = getStatusOptions(type);
+        select.innerHTML = '';
+        options.forEach(opt => { const option = document.createElement('option'); option.value = opt; option.textContent = getStatusLabel(opt, type); select.appendChild(option); });
+    }
+    
+    function refreshQuickCategory() { 
+        let group = document.getElementById('quickGroup').value; 
+        let catSelect = document.getElementById('quickCategory'); 
+        catSelect.innerHTML = '<option value="">-- Select Category --</option>'; 
+        customCategories[group].forEach(cat => { let opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; catSelect.appendChild(opt); }); 
+        updateStatusDropdown(group, 'quickStatus');
+    }
+    
+    document.getElementById('quickGroup').addEventListener('change', () => { refreshQuickCategory(); updateStatusDropdown(document.getElementById('quickGroup').value, 'quickStatus'); });
+    
+    function addQuickEntry() {
+        const group = document.getElementById('quickGroup').value;
+        const category = document.getElementById('quickCategory').value;
+        const name = document.getElementById('quickName').value.trim();
+        const amount = parseFloat(document.getElementById('quickAmount').value);
+        const status = document.getElementById('quickStatus').value;
+        const remark = document.getElementById('quickRemark').value.trim();
+        if(!category || !name || isNaN(amount)) { alert("Fill all fields"); return; }
+        let targetData, renderFn;
+        if(group === 'income') { targetData = incomeData; renderFn = renderIncome; }
+        else if(group === 'expense') { targetData = expenseData; renderFn = renderExpenses; }
+        else if(group === 'saving') { targetData = savingData; renderFn = renderSavings; }
+        else { targetData = personalData; renderFn = renderPersonal; }
+        const newId = targetData.length > 0 ? Math.max(...targetData.map(i => i.id), 0) + 1 : 1;
+        if(group === 'income') {
+            targetData.push({ id: newId, name: name, amount: amount, category: category, status: status, remark: remark });
+        } else {
+            const existingCategory = targetData.find(i => i.isCategory && i.category === category);
+            if(!existingCategory) { targetData.push({ id: newId, name: category, amount: 0, category: category, isCategory: true, status: 'pending', remark: '' }); }
+            targetData.push({ id: newId + 1, name: name, amount: amount, category: category, parentCategory: category, status: status, remark: remark });
+        }
+        refreshAllTables(); saveToLocalStorage();
+        document.getElementById('quickName').value = ''; document.getElementById('quickAmount').value = ''; document.getElementById('quickRemark').value = '';
+        showToast(`✅ Added!`);
+    }
+    
+    function renderIncome() { 
+        const tbody = document.getElementById('incomeBody');
+        tbody.innerHTML = '';
+        const groups = {};
+        incomeData.forEach(item => { if(!groups[item.category]) groups[item.category]=[]; groups[item.category].push(item); });
+        Object.keys(groups).sort().forEach(cat => {
+            const items = groups[cat];
+            const catTotal = items.reduce((s,i)=>s+i.amount,0);
+            const statusTotals = getCategoryStatusTotals(items, 'income');
+            const statusHTML = formatStatusTotalsHTML(statusTotals, 'income');
+            const catRow = tbody.insertRow(); catRow.className='category-row';
+            catRow.innerHTML = `<td colspan="2"><strong>${cat}</strong><br><span class="category-status-totals">${statusHTML}</span> <td><strong>$${catTotal.toFixed(2)}</strong><td><td><td>`;
+            items.forEach(item => {
+                const row = tbody.insertRow(); row.className='subcategory-row';
+                const statusClass = getStatusClass(item.status, 'income');
+                row.innerHTML = `<td colspan="2">${item.name}<td>$${item.amount.toFixed(2)}<td><button class="status-btn ${statusClass}" onclick="toggleStatus('income', ${item.id})">${getStatusLabel(item.status, 'income')}</button><td class="remark-text">${item.remark||'-'}<td><button class="btn btn-small btn-primary" onclick="editItem('income', ${item.id})">Edit</button><button class="btn btn-small btn-danger" onclick="deleteItem('income', ${item.id})">Del</button>`;
+            });
+        });
+        document.getElementById('incomeTotalAmount').textContent = `$${calculateTotal(incomeData).toFixed(2)}`;
+        updateSummary();
+    }
+    
+    function renderHierarchical(type, data, bodyId, totalSpanId) {
+        const tbody = document.getElementById(bodyId);
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        const categories = [...new Set(data.filter(i=>i.isCategory).map(i=>i.category))];
+        categories.sort().forEach(cat => {
+            const catItems = data.filter(i=>i.category===cat);
+            const catTotal = catItems.filter(i=>!i.isCategory).reduce((s,i)=>s+i.amount,0);
+            const statusTotals = getCategoryStatusTotals(catItems.filter(i=>!i.isCategory), type);
+            const statusHTML = formatStatusTotalsHTML(statusTotals, type);
+            const header = catItems.find(i=>i.isCategory);
+            if(header){
+                const row = tbody.insertRow(); row.className='category-row';
+                row.innerHTML = `<td><strong>${cat}</strong><br><span class="category-status-totals">${statusHTML}</span><td><strong>$${catTotal.toFixed(2)}</strong><td><td><td><button class="btn btn-small btn-primary" onclick="editItem('${type}', ${header.id})">Edit Cat</button><button class="btn btn-small btn-danger" onclick="deleteItem('${type}', ${header.id})">Del Cat</button>`;
+            }
+            catItems.filter(i=>!i.isCategory).forEach(item => {
+                const row = tbody.insertRow(); row.className='subcategory-row';
+                const statusClass = getStatusClass(item.status, type);
+                row.innerHTML = `<td style="padding-left:30px">${item.name}<td>$${item.amount.toFixed(2)}<td><button class="status-btn ${statusClass}" onclick="toggleStatus('${type}', ${item.id})">${getStatusLabel(item.status, type)}</button><td class="remark-text">${item.remark||'-'}<td><button class="btn btn-small btn-primary" onclick="editItem('${type}', ${item.id})">Edit</button><button class="btn btn-small btn-danger" onclick="deleteItem('${type}', ${item.id})">Del</button>`;
+            });
+        });
+        document.getElementById(totalSpanId).textContent = `$${calculateTotal(data).toFixed(2)}`;
+        updateSummary();
+    }
+    
+    function renderExpenses() { renderHierarchical('expense', expenseData, 'expenseBody', 'expenseTotalAmount'); }
+    function renderSavings() { renderHierarchical('saving', savingData, 'savingBody', 'savingTotalAmount'); }
+    function renderPersonal() { renderHierarchical('personal', personalData, 'personalBody', 'personalTotalAmount'); }
+    
+    function updateSummary() {
+        const i = calculateTotal(incomeData), e = calculateTotal(expenseData), s = calculateTotal(savingData), p = calculateTotal(personalData);
+        document.getElementById('totalIncome').textContent = `$${i.toFixed(2)}`;
+        document.getElementById('totalExpenses').textContent = `$${e.toFixed(2)}`;
+        document.getElementById('totalSavings').textContent = `$${s.toFixed(2)}`;
+        document.getElementById('totalPersonal').textContent = `$${p.toFixed(2)}`;
+        document.getElementById('balance').textContent = `$${(i - e - s - p).toFixed(2)}`;
+    }
+    
+    function manageCategories(type) { let modal=document.getElementById('categoryModal'); document.getElementById('categoryModalTitle').innerText=`Manage ${type} Categories`; let html='<div><h4>Current:</h4>'; customCategories[type].forEach((cat,idx)=>{ html+=`<span class="category-tag">${cat} <button onclick="deleteCategory('${type}','${cat}')">❌</button></span>`; }); html+=`</div><input id="newManageCat"><button onclick="addManagedCategory('${type}')">Add</button>`; document.getElementById('categoryManagementContent').innerHTML=html; modal.classList.add('active'); }
+    function addManagedCategory(type) { let v=document.getElementById('newManageCat').value.trim(); if(v){ customCategories[type].push(v); saveToLocalStorage(); manageCategories(type); } }
+    function deleteCategory(type,name) { customCategories[type]=customCategories[type].filter(c=>c!==name); saveToLocalStorage(); manageCategories(type); }
+    function showModal(type, item=null) { let modal=document.getElementById('itemModal'); document.getElementById('itemType').value=type; document.getElementById('itemId').value=item?.id||''; updateCategoryDropdown(type,'itemCategory'); updateStatusDropdown(type, 'itemStatus'); document.getElementById('itemName').value=item?.name||''; document.getElementById('itemAmount').value=item?.amount||''; modal.classList.add('active'); }
+    function closeModal() { document.getElementById('itemModal').classList.remove('active'); }
+    function closeCategoryModal() { document.getElementById('categoryModal').classList.remove('active'); }
+    function addNewCategory() { let type=document.getElementById('itemType').value; let newCat=document.getElementById('newCategoryName').value.trim(); if(newCat){ customCategories[type].push(newCat); updateCategoryDropdown(type,'itemCategory'); saveToLocalStorage(); } }
+    function deleteItem(type,id){ if(confirm('Delete?')){ if(type==='income') incomeData=incomeData.filter(i=>i.id!==id); else if(type==='expense') expenseData=expenseData.filter(i=>i.id!==id); saveToLocalStorage(); refreshAllTables(); } }
+    function editItem(type,id){ let item; if(type==='income') item=incomeData.find(i=>i.id===id); else if(type==='expense') item=expenseData.find(i=>i.id===id); if(item) showModal(type,item); }
+    
+    document.getElementById('itemForm').addEventListener('submit',function(e){ e.preventDefault(); let type=document.getElementById('itemType').value, id=document.getElementById('itemId').value, data={ name:document.getElementById('itemName').value, amount:parseFloat(document.getElementById('itemAmount').value), category:document.getElementById('itemCategory').value, status:document.getElementById('itemStatus').value, remark:document.getElementById('itemRemark').value }; if(id){ /* Edit Logic */ } else { const newId = Date.now(); if(type==='income') incomeData.push({id:newId, ...data}); else if(type==='expense') expenseData.push({id:newId, ...data}); } refreshAllTables(); saveToLocalStorage(); closeModal(); });
+    
+    function triggerFileUpload() { document.getElementById('excelFileInput').click(); }
+    function downloadExcelReport(){ let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(incomeData),'Income'); XLSX.writeFile(wb,'Budget.xlsx'); }
+    function refreshAllTables() { renderIncome(); renderExpenses(); renderSavings(); renderPersonal(); refreshQuickCategory(); }
+    
+    const hasData = loadFromLocalStorage();
+    if (!hasData) saveToLocalStorage();
+    refreshAllTables();
+    if(hasData) showToast('📀 Saved Data Loaded');
+</script>
+</body>
+</html>
